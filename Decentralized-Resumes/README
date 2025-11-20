@@ -1,0 +1,269 @@
+# Professional Resume Registry Smart Contract
+
+## Overview
+
+The Professional Resume Registry is a decentralized platform built on the Stacks blockchain that enables users to create, manage, and verify professional resumes with peer endorsements and immutable credential tracking. This smart contract provides a trustless, transparent system for professional profile management with built-in verification mechanisms.
+
+## Features
+
+### Core Functionality
+
+- **Decentralized Profile Management** - Create and maintain professional profiles on-chain
+- **Work Experience Tracking** - Document career history with detailed job information
+- **Educational Records** - Store academic achievements and qualifications
+- **Professional Certifications** - Manage and verify professional credentials
+- **Peer Endorsement System** - Receive verified endorsements from other professionals
+- **Privacy Controls** - Toggle profile visibility between public and private
+- **Immutable Records** - All data stored permanently on the blockchain
+
+## Contract Structure
+
+### Data Storage
+
+#### Professional Profiles
+- Personal contact information (name, email, phone, location)
+- Professional summary (up to 500 characters)
+- Technical skills list (up to 20 skills)
+- Timestamps for creation and updates
+- Visibility settings and verification status
+- Endorsement count
+
+#### Work Experience
+- Company name and job title
+- Employment dates (start and optional end date)
+- Role description (up to 1000 characters)
+- Current position indicator
+- Industry sector
+
+#### Educational Records
+- Institution name
+- Degree type and field of study
+- Graduation year
+- Optional GPA and honors/awards
+
+#### Professional Certifications
+- Certification title and issuing organization
+- Issue and expiration dates
+- Credential identifier
+- Verification URL
+
+#### Peer Endorsements
+- Testimonial message (up to 500 characters)
+- Endorser's name and job title
+- Skill category
+- Timestamp
+
+## Public Functions
+
+### Profile Management
+
+#### `create-new-professional-resume-profile`
+Creates a new professional profile.
+
+**Parameters:**
+- `user-full-name` - Full name (string-ascii 100)
+- `user-email-address` - Email address (string-ascii 100)
+- `user-phone-number` - Phone number (string-ascii 20)
+- `user-current-location` - Current location (string-ascii 100)
+- `user-professional-summary` - Professional summary (string-utf8 500)
+- `user-technical-skills-list` - List of skills (list of up to 20 skills)
+- `profile-is-publicly-visible` - Visibility setting (bool)
+
+**Returns:** `(ok true)` on success
+
+#### `update-existing-professional-profile`
+Updates an existing profile with new information.
+
+**Parameters:** Same as create function
+
+**Returns:** `(ok true)` on success
+
+#### `toggle-profile-visibility-setting`
+Changes profile visibility between public and private.
+
+**Parameters:**
+- `profile-is-publicly-visible` - New visibility setting (bool)
+
+**Returns:** `(ok true)` on success
+
+### Work Experience Management
+
+#### `add-new-work-experience-entry`
+Adds a new work experience record.
+
+**Parameters:**
+- `experience-company-name` - Company name (string-ascii 100)
+- `experience-job-title` - Job title (string-ascii 100)
+- `experience-employment-start-date` - Start date in YYYY-MM-DD format (string-ascii 10)
+- `experience-employment-end-date` - Optional end date (optional string-ascii 10)
+- `experience-role-description` - Job description (string-utf8 1000)
+- `experience-is-current-position` - Current position flag (bool)
+- `experience-industry-sector` - Industry sector (string-ascii 50)
+
+**Returns:** `(ok experience-id)` - The unique ID of the created experience
+
+### Education Management
+
+#### `add-new-educational-qualification`
+Adds an educational record.
+
+**Parameters:**
+- `education-institution-name` - School/university name (string-ascii 100)
+- `education-degree-type` - Degree type (string-ascii 100)
+- `education-field-of-study` - Field of study (string-ascii 100)
+- `education-graduation-year` - Graduation year (uint)
+- `education-grade-point-average` - Optional GPA (optional string-ascii 10)
+- `education-honors-and-awards` - Optional honors (optional string-ascii 100)
+
+**Returns:** `(ok education-id)` - The unique ID of the created record
+
+### Certification Management
+
+#### `add-new-professional-certification`
+Adds a professional certification.
+
+**Parameters:**
+- `certification-credential-title` - Certification name (string-ascii 100)
+- `certification-issuing-organization` - Issuing organization (string-ascii 100)
+- `certification-issue-date` - Issue date in YYYY-MM-DD format (string-ascii 10)
+- `certification-expiration-date` - Optional expiration date (optional string-ascii 10)
+- `certification-credential-identifier` - Optional credential ID (optional string-ascii 100)
+- `certification-verification-url-link` - Optional verification URL (optional string-ascii 200)
+
+**Returns:** `(ok certification-id)` - The unique ID of the created certification
+
+### Endorsement System
+
+#### `submit-new-professional-endorsement`
+Submit an endorsement for another user's profile.
+
+**Parameters:**
+- `endorsement-recipient-address` - Address of the profile being endorsed (principal)
+- `endorsement-testimonial-message` - Endorsement message (string-utf8 500)
+- `endorsement-provider-full-name` - Endorser's name (string-ascii 100)
+- `endorsement-provider-job-title` - Endorser's job title (string-ascii 100)
+- `endorsement-skill-category` - Skill being endorsed (string-ascii 50)
+
+**Returns:** `(ok true)` on success
+
+**Restrictions:**
+- Cannot endorse yourself
+- Must have a profile to endorse others
+- Can only endorse each person once
+
+## Read-Only Functions
+
+### `retrieve-complete-professional-profile`
+Retrieves a user's complete profile.
+
+**Parameters:**
+- `profile-owner-address` - Address of the profile owner (principal)
+
+**Returns:** Profile data or error
+
+### `retrieve-work-experience-entry`
+Retrieves a specific work experience record.
+
+**Parameters:**
+- `profile-owner-address` - Profile owner's address (principal)
+- `experience-unique-id` - Experience ID (uint)
+
+**Returns:** Experience data or none
+
+### `retrieve-educational-record`
+Retrieves a specific educational record.
+
+**Parameters:**
+- `profile-owner-address` - Profile owner's address (principal)
+- `education-record-unique-id` - Education record ID (uint)
+
+**Returns:** Education data or none
+
+### `retrieve-professional-certification`
+Retrieves a specific certification.
+
+**Parameters:**
+- `profile-owner-address` - Profile owner's address (principal)
+- `certification-unique-id` - Certification ID (uint)
+
+**Returns:** Certification data or none
+
+### `retrieve-endorsement-details`
+Retrieves a specific endorsement.
+
+**Parameters:**
+- `endorsement-recipient-address` - Recipient's address (principal)
+- `endorsement-provider-address` - Endorser's address (principal)
+
+**Returns:** Endorsement data or none
+
+### `check-if-profile-exists`
+Checks if a profile exists for a given address.
+
+**Parameters:**
+- `profile-owner-address` - Address to check (principal)
+
+**Returns:** `(ok true)` or `(ok false)`
+
+### `retrieve-platform-statistics`
+Gets overall platform statistics.
+
+**Returns:** Object containing total registered profiles, next IDs, and version info
+
+### `retrieve-contract-metadata`
+Gets contract metadata and configuration.
+
+**Returns:** Object containing contract name, description, version, and limits
+
+## Error Codes
+
+- `u100` - Unauthorized access
+- `u101` - Resume not found
+- `u102` - Invalid input data
+- `u103` - Resume already exists
+- `u104` - Endorser not registered
+- `u105` - Self-endorsement forbidden
+- `u106` - Endorsement already exists
+- `u107` - Experience not found
+- `u108` - Education not found
+- `u109` - Certification not found
+
+## Constants & Limits
+
+- Maximum skills per profile: 20
+- Maximum string length: 100 characters
+- Maximum description length: 1000 characters
+- Maximum summary length: 500 characters
+- Maximum endorsement length: 500 characters
+- Maximum phone length: 20 characters
+- Date format: YYYY-MM-DD (10 characters)
+- Valid year range: 1900-2100
+
+## Privacy & Access Control
+
+- Profiles can be set to public or private
+- Private profiles are only accessible by the owner
+- Public profiles can be viewed by anyone
+- Only profile owners can modify their own data
+- Endorsements are always visible if the profile is public
+
+## Version
+
+Current version: **v1.0.0**
+
+## Security Considerations
+
+- All data is permanently stored on-chain
+- Profile owners have full control over their data
+- Endorsements are immutable once created
+- Input validation is performed on all public functions
+- Access controls prevent unauthorized modifications
+
+## Getting Started
+
+1. Deploy the contract to the Stacks blockchain
+2. Create your professional profile using `create-new-professional-resume-profile`
+3. Add your work experience, education, and certifications
+4. Set your profile visibility preference
+5. Request endorsements from professional contacts
+6. Share your profile address for verification
